@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M-Film Darkroom</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%232b1b12'/%3E%3Crect x='6' y='9' width='20' height='14' fill='%23d9822b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <h1 class="brand">M-Film <span>Darkroom</span></h1>
+  <form class="card-pick" id="cardForm">
+    <label for="cardSel" data-i18n="card">Kaart</label>
+    <select id="cardSel"></select>
+    <input id="cardPath" type="text" placeholder="of een map met DCIM, bv. D:\Foto's\kaart" data-i18n-placeholder="cardPath" spellcheck="false">
+    <button type="submit" class="btn" data-i18n="readCard">Kaart lezen</button>
+  </form>
+  <label class="lang-pick"><span class="sr-only" data-i18n="language">Taal</span><select id="langSel" data-i18n-label="language"></select></label>
+</header>
+
+<main class="table">
+  <div class="col">
+  <section class="rolls" aria-labelledby="rollsTitle">
+    <div class="rolls-head">
+      <h2 id="rollsTitle" data-i18n="rolls">Rollen</h2>
+      <p id="cardInfo" class="muted" data-i18n="insertCard">Steek de kaart in de lezer en kies hem hierboven.</p>
+    </div>
+    <div id="rollList" class="roll-list"></div>
+  </section>
+  <section class="results" id="results" hidden aria-labelledby="resultsTitle">
+    <h2 id="resultsTitle" data-i18n="prints">Prints</h2>
+    <div id="resultList"></div>
+  </section>
+  </div>
+
+  <aside class="panel" aria-labelledby="panelTitle">
+    <h2 id="panelTitle" data-i18n="develop">Ontwikkelen</h2>
+    <p id="selInfo" class="muted">Klik op een strook om de rol te kiezen.</p>
+
+    <div class="field">
+      <span class="field-label" data-i18n="film">Film</span>
+      <button type="button" id="filmBtn" class="film-btn">
+        <span class="film-swatch" id="filmSwatch"></span>
+        <span><strong id="filmName">Zoals geschoten</strong><small id="filmSub">De film van elke rol</small></span>
+      </button>
+    </div>
+
+    <fieldset class="field">
+      <legend class="field-label" data-i18n="aspect">Beeldverhouding</legend>
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="xpan" value="roll" checked><span data-i18n="asRoll">Zoals de rol</span></label>
+        <label><input type="radio" name="xpan" value="on"><span>X-Pan 65:24</span></label>
+        <label><input type="radio" name="xpan" value="off"><span>3:2</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="field">
+      <legend class="field-label" data-i18n="size">Grootte</legend>
+      <div class="seg seg-size" role="radiogroup">
+        <label><input type="radio" name="size" value="S"><span><b data-i18n="sizeS">Klein</b><small>720</small></span></label>
+        <label><input type="radio" name="size" value="M"><span><b data-i18n="sizeM">Middel</b><small>1728</small></span></label>
+        <label><input type="radio" name="size" value="L"><span><b data-i18n="sizeL">Groot</b><small>2592</small></span></label>
+        <label><input type="radio" name="size" value="F" checked><span><b data-i18n="sizeF">Volledig</b><small>5184</small></span></label>
+      </div>
+    </fieldset>
+
+    <div class="field toggles">
+      <label class="check"><input type="checkbox" id="optContact" checked><span data-i18n="contactPerRoll">Contactafdruk per rol</span></label>
+      <label class="check"><input type="checkbox" id="optStamp"><span data-i18n="dateStamp">Datum in de hoek</span></label>
+    </div>
+
+    <div class="field out">
+      <label class="field-label" for="outPath" data-i18n="saveIn">Prints opslaan in</label>
+      <div class="out-row">
+        <input id="outPath" type="text" spellcheck="false">
+        <button type="button" class="btn ghost" id="outSave" data-i18n="change">Wijzig</button>
+      </div>
+    </div>
+
+    <button type="button" id="devBtn" class="btn develop" disabled>Ontwikkel</button>
+
+    <div id="progress" class="progress" hidden aria-live="polite">
+      <div class="bar"><div id="barFill"></div></div>
+      <p id="progText"></p>
+      <figure class="tray"><img id="trayImg" alt=""></figure>
+      <button type="button" class="btn ghost" id="cancelBtn" data-i18n="stop">Stoppen</button>
+    </div>
+  </aside>
+
+</main>
+
+<dialog id="filmDlg" class="film-dlg" aria-labelledby="filmDlgTitle">
+  <form method="dialog" class="dlg-head">
+    <h2 id="filmDlgTitle" data-i18n="chooseFilm">Kies een film</h2>
+    <button class="btn ghost" value="close" data-i18n="close">Sluiten</button>
+  </form>
+  <div class="tabs" id="filmTabs" role="tablist"></div>
+  <button type="button" class="film-asshot" id="filmAsShot"><span data-i18n="asShot">Zoals geschoten</span> <small data-i18n="asShotDlg">elke rol met zijn eigen film</small></button>
+  <div class="film-grid" id="filmGrid"></div>
+</dialog>
+
+<dialog id="lightbox" class="lightbox" aria-label="Print bekijken" data-i18n-label="viewPrint">
+  <img id="lbImg" alt="">
+  <div class="lb-bar">
+    <span id="lbCap"></span>
+    <span>
+      <button type="button" class="btn ghost light" id="lbPrev" data-i18n="prev">Vorige</button>
+      <button type="button" class="btn ghost light" id="lbNext" data-i18n="next">Volgende</button>
+      <button type="button" class="btn ghost light" id="lbClose" data-i18n="close">Sluiten</button>
+    </span>
+  </div>
+</dialog>
+
+<script src="/static/i18n.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

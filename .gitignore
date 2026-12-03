@@ -1,0 +1,21 @@
+# The key the app is signed with: keep it private (a camera only takes updates signed the same)
+.keys/
+*.keystore
+
+# Build output
+*.apk
+out/
+
+# Python
+__pycache__/
+*.pyc
+
+# Photos and cards
+*.ARW
+*.arw
+*.CR2
+*.cr2
+*.MFR
+
+# Local tool database
+ruvector.db

@@ -1,0 +1,8 @@
+# the film shelf: INFO through the exposures to the X-Pan rolls, then load one
+noroll
+open shelf
+900 info
+1500 info
+2100 info
+3700 set
+7000 end
